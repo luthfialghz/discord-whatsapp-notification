@@ -1,0 +1,38 @@
+services:
+  discord-wa-forwarder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: discord-wa-forwarder:latest
+    container_name: discord-wa-forwarder
+
+    restart: unless-stopped
+
+    # ── Environment variables ────────────────────────────────────────────────
+    environment:
+      - DISCORD_TOKEN=${DISCORD_TOKEN}
+      - DISCORD_CATEGORY_ID=${DISCORD_CATEGORY_ID}
+      - WHATSAPP_TARGET_NUMBER=${WHATSAPP_TARGET_NUMBER}
+
+    # ── Volumes ──────────────────────────────────────────────────────────────
+    # Persist WhatsApp session so you only need to scan QR once
+    volumes:
+      - wa_session:/app/.wwebjs_auth
+
+    # ── Logging ──────────────────────────────────────────────────────────────
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # ── Chromium / Puppeteer sandbox requirement ─────────────────────────────
+    # Required to allow Chromium to run inside Docker
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - seccomp=unconfined
+
+volumes:
+  wa_session:
+    driver: local
